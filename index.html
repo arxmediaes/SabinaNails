@@ -28,7 +28,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;background:var(--bg)}
+html{scroll-behavior:auto;background:var(--bg)}
 html.lock{overflow:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
 body::after{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
@@ -138,15 +138,14 @@ body{top:0!important}
 
 /* escenas apiladas: los cursos */
 .scenes{position:relative}
-.scene{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;isolation:isolate}
+.scene{position:relative;min-height:min(100svh, 900px);height:auto;overflow:hidden;isolation:isolate}
 .scene::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;z-index:3;background:linear-gradient(90deg,transparent,var(--gold-deep),transparent);opacity:.55}
 .scene[data-course="smart"]{background:radial-gradient(60% 70% at 82% 32%,rgba(192,118,74,.24),transparent 70%),#0a0807}
 .scene[data-course="rusa"]{background:radial-gradient(58% 66% at 16% 78%,rgba(230,201,138,.17),transparent 70%),#0d0a08}
 .scene[data-course="dual"]{background:radial-gradient(60% 62% at 80% 86%,rgba(192,118,74,.22),transparent 70%),#0b0908}
-.dwell{height:70vh;height:70svh}
+.dwell{display:none}
 .scene-in{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,5vw,80px);align-items:center;padding-top:92px;padding-bottom:52px;
-  transform:translate3d(0,calc((1 - var(--e,1))*70px),0) scale(calc(1 - var(--t,0)*.07));
-  opacity:calc((.15 + var(--e,1)*.85)*(1 - var(--t,0)*.8));will-change:transform,opacity}
+  transform:none;opacity:1;will-change:auto}
 .ring-wrap{position:absolute;z-index:1;right:max(-6vmin,-60px);top:50%;width:min(72vmin,740px);aspect-ratio:1;translate:0 -50%;display:grid;place-items:center;pointer-events:none}
 .scene[data-course="rusa"] .ring-wrap{right:auto;left:max(-12vmin,-120px)}
 .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#a85d36,#f2dba4,#c9a15a,#6f3d22,#d89a62,#a85d36);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));transform:rotate(var(--r,0deg));opacity:.85}
@@ -168,10 +167,12 @@ body{top:0!important}
 .dots b{color:var(--ink);font-weight:600}
 .glass .more{margin-top:20px;font:400 .72rem/1.5 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--gold-deep)}
 @media(max-width:820px){
-  .scene-in{grid-template-columns:minmax(0,1fr);align-content:end;padding-top:84px;padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))}
+  .scene{min-height:0}
+  .scene-in{grid-template-columns:minmax(0,1fr);align-content:center;min-height:0;padding-top:110px;padding-bottom:64px}
   .scene-in.flip{grid-template-columns:minmax(0,1fr)}
-  .scene-in{transform:scale(calc(1 - var(--t,0)*.07));opacity:calc(1 - var(--t,0)*.8)}
-  .glass{display:none}
+  .scene-in.flip .scene-main{order:-1}
+  .scene-in{transform:none;opacity:1}
+  .glass{display:block;margin-top:24px}
   .ring-wrap{top:30%;right:-16vw;width:88vw}
   .scene[data-course="rusa"] .ring-wrap{left:-16vw;right:auto}
   .num{font-size:clamp(6rem,36vw,10rem);opacity:.8}
@@ -251,9 +252,8 @@ footer{padding:34px 76px calc(34px + env(safe-area-inset-bottom,0px));border-top
 .fab svg{width:27px;height:27px}
 .fab.show{opacity:1;transform:none;pointer-events:auto}
 
-/* aparición al hacer scroll (parte siempre de un estado visible) */
-.rv{opacity:0;transform:translateY(34px);transition:opacity 1s var(--ease),transform 1s var(--ease);transition-delay:var(--d,0s)}
-.rv.in{opacity:1;transform:none}
+/* Sin animaciones de aparición durante el scroll */
+.rv{opacity:1;transform:none;transition:none}
 
 /* ventana emergente */
 dialog{border:0;padding:0;margin:0;background:transparent;color:inherit;max-width:none;max-height:none;width:100%;height:100%;overflow:hidden}
@@ -301,6 +301,9 @@ dialog.on .m-scroll>*:nth-child(n+5){transition-delay:.26s}
 .m-price{margin-top:46px;text-align:center}
 .m-price .eyebrow{margin-bottom:18px}
 .m-price .card{max-width:480px;margin-inline:auto;padding:30px 22px;border:1px solid var(--gold-deep);border-radius:6px;background:rgba(230,201,138,.05)}
+.price-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:760px;margin-inline:auto}
+.price-options .card{width:100%}
+.m-price>.desc{margin-top:18px;color:var(--muted);font-size:.9rem}
 .amt{font:600 clamp(3.4rem,8vw,5rem)/1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
 .amt span{font-size:.4em;margin-left:.2em;color:var(--gold)}
 .m-price .lab{margin-top:14px;font:600 .68rem/1.4 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--gold-deep)}
@@ -309,7 +312,7 @@ dialog.on .m-scroll>*:nth-child(n+5){transition-delay:.26s}
 .m-note b{color:var(--ink)}
 .m-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:40px}
 @media(max-width:700px){
-  .m-cols,.blk{grid-template-columns:minmax(0,1fr)}
+  .m-cols,.blk,.price-options{grid-template-columns:minmax(0,1fr)}
   .m-shell{width:100%;height:100%;max-height:100%;border-radius:0;border-left:0;border-right:0}
   .m-wrap{padding:0}
   .m-shell{padding-top:env(safe-area-inset-top,0px)}
@@ -425,7 +428,7 @@ dialog.on .m-scroll>*:nth-child(n+5){transition-delay:.26s}
       <div class="scene-main" id="mainRusa">
         <h2 class="display"><span class="metal">Manicura Rusa</span> <span style="font-style:italic;font-weight:400;color:var(--gold)">&amp; Nivelación</span></h2>
         <p class="tagline">Técnica, velocidad y resultados que se notan.</p>
-        <ul class="meta"><li>Formación individual · 1 día</li><li>Práctica intensiva 1:1 sobre modelo</li><li class="price">350 €</li></ul>
+        <ul class="meta"><li>Formación individual · 1 día</li><li>Práctica intensiva 1:1 sobre modelo</li><li class="price">Principiantes: 400 €</li><li class="price">Con experiencia: 350 €</li></ul>
         <button class="btn btn-metal" data-mag data-open="rusa" type="button">Más información</button>
       </div>
     </div>
@@ -451,7 +454,6 @@ dialog.on .m-scroll>*:nth-child(n+5){transition-delay:.26s}
       </aside>
     </div>
   </article>
-  <div class="dwell" aria-hidden="true"></div>
 </section>
 
 <!-- INSTAGRAM -->
@@ -585,7 +587,7 @@ var COURSES={
    {t:'cols',cols:[
     {h:'¿Qué incluye?',items:['Manual digital en PDF con toda la teoría y la práctica — <b>tuyo para siempre.</b>','1 día intensivo, 100% práctica sobre modelo real.','Atención individual 1:1 — corrijo tu técnica en tiempo real.','Certificado de finalización del curso.']},
     {h:'¿Por qué este formato?',items:['<b>Ahorras tiempo:</b> la teoría ya la tienes en tu manual, así que el día presencial es pura práctica.','Un manual propio para consultar siempre que lo necesites.','Empiezas tu camino en la profesión con una base sólida y segura.']}]},
-   {t:'price',kicker:'FORMATO Y PRECIO',label:'FORMACIÓN INDIVIDUAL · 1 DÍA',desc:'Manual digital + práctica intensiva 1:1 sobre modelo + certificado.'}
+   {t:'price',kicker:'FORMATO Y PRECIO',prices:[{amount:'400',label:'PARA PRINCIPIANTES'},{amount:'350',label:'PARA CHICAS CON EXPERIENCIA'}],desc:'Formación individual · 1 día intensivo · Manual digital + práctica 1:1 sobre modelo + certificado.'}
   ]},
  dual:{name:'Dual Forms',chip:'PARA QUIENES YA TIENEN PRÁCTICA',eyebrow:'DUAL FORMS · EXTENSIÓN SOBRE MOLDES SUPERIORES',
   title:'Domina los Dual Forms.<br><em>Y consigue un resultado impecable.</em>',
@@ -613,7 +615,10 @@ function sec(s){
  }
  if(s.t==='blocks'){var n=0;return '<div>'+s.items.map(function(b){return '<div class="blk"><div><span class="k">'+b.k+'</span><h4>'+b.h+'</h4><p class="blk-d">'+b.d+'</p></div><ol class="nums">'+b.l.map(function(x){n++;return '<li><span>'+(n<10?'0'+n:n)+'</span>'+x+'</li>'}).join('')+'</ol></div>'}).join('')+'</div>'}
  if(s.t==='banner')return '<p class="m-banner">'+s.html+'</p>';
- if(s.t==='price')return '<div class="m-price"><p class="eyebrow">'+s.kicker+'</p><div class="card"><div class="amt">350<span>€</span></div><p class="lab">'+s.label+'</p><p class="desc">'+s.desc+'</p></div></div><p class="m-note">'+NOTE+'</p>';
+ if(s.t==='price'){
+  if(s.prices)return '<div class="m-price"><p class="eyebrow">'+s.kicker+'</p><div class="price-options">'+s.prices.map(function(p){return '<div class="card"><div class="amt">'+p.amount+'<span>€</span></div><p class="lab">'+p.label+'</p></div>'}).join('')+'</div><p class="desc">'+s.desc+'</p></div><p class="m-note">'+NOTE+'</p>';
+  return '<div class="m-price"><p class="eyebrow">'+s.kicker+'</p><div class="card"><div class="amt">350<span>€</span></div><p class="lab">'+s.label+'</p><p class="desc">'+s.desc+'</p></div></div><p class="m-note">'+NOTE+'</p>';
+ }
  return '';
 }
 function render(c){
@@ -664,44 +669,14 @@ if(cp)cp.addEventListener('click',function(){
  try{navigator.clipboard.writeText('+34642443909').then(done,function(){cp.textContent='+34642443909'})}catch(e){cp.textContent='+34642443909'}
 });
 
-/* ============ aparición al hacer scroll ============ */
-var rv=$$('.rv');
-if('IntersectionObserver' in window&&!reduce){
- var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
- rv.forEach(function(el){var r=el.getBoundingClientRect();if(r.top<innerHeight*.9){el.classList.add('in')}else{io.observe(el)}});
- setTimeout(function(){rv.forEach(function(el){el.classList.add('in')})},9000);
-}else{rv.forEach(function(el){el.classList.add('in')})}
-
-/* ============ scroll: progreso, hero y escenas ============ */
-var bar=$('#bar'),nav=$('#nav'),fab=$('#fab'),photo=$('#heroPhoto'),heroIn=$('#heroIn'),scenesEl=$('#cursos'),scenes=$$('.scene');
-var vh=innerHeight,sTop=0,ticking=false;
-function measure(){vh=innerHeight;sTop=scenesEl.getBoundingClientRect().top+scrollY}
-function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
-function tick(){
- ticking=false;
- var y=scrollY,max=document.documentElement.scrollHeight-vh;
- bar.style.transform='scaleX('+(max>0?y/max:0)+')';
- nav.classList.toggle('solid',y>40);
- fab.classList.toggle('show',y>vh*.6);
- if(!reduce){
-  if(y<vh*1.3){var t=y/vh;photo.style.transform='translate3d(0,'+(y*.14)+'px,0) scale('+(1+t*.08)+')';heroIn.style.transform='translate3d(0,'+(-y*.1)+'px,0)';heroIn.style.opacity=clamp(1-t*1.15,0,1)}
-  var rel=-scenesEl.getBoundingClientRect().top;
-  scenes.forEach(function(s,i){
-   var y=rel,h=s.offsetHeight||vh,top=i*h;
-   var t=i<scenes.length-1?clamp((y-top)/h,0,1):0;
-   var e=clamp((y-(top-h))/(h*.9),0,1);
-   s.style.setProperty('--t',t.toFixed(3));
-   s.style.setProperty('--e',e.toFixed(3));
-   s.style.setProperty('--r',((y-top)/h*140).toFixed(1)+'deg');
-  });
- }
-}
+/* ============ scroll natural: solo elementos fijos de navegación ============ */
+var bar=$('#bar'),nav=$('#nav'),fab=$('#fab');
+var vh=innerHeight,ticking=false;
+function tick(){ticking=false;var y=scrollY,max=document.documentElement.scrollHeight-vh;bar.style.transform='scaleX('+(max>0?y/max:0)+')';nav.classList.toggle('solid',y>40);fab.classList.toggle('show',y>vh*.6)}
 function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(tick)}}
 addEventListener('scroll',onScroll,{passive:true});
-addEventListener('resize',function(){measure();tick()});
-addEventListener('load',function(){measure();tick()});
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){measure();tick()});
-measure();tick();
+addEventListener('resize',function(){vh=innerHeight;tick()});
+tick();
 
 /* ============ efectos con ratón (solo escritorio) ============ */
 if(fine&&!reduce){
